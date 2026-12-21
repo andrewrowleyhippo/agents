@@ -13,7 +13,7 @@ Build a lightweight, single-file terminal UI (TUI) Pomodoro countdown timer in B
 
 ## 2. Scope
 **In Scope**
-- Pure Bash/Zsh script (`src/tomato.sh`), no external compiled dependencies.
+- Pure Bash/Zsh script (`bin/tomato.sh`), no external compiled dependencies.
 - Full-screen centered TUI using ANSI escape codes (alternate screen buffer, hidden cursor).
 - Countdown from `25:00` to `00:00` in `MM:SS` format.
 - Single-keystroke controls (case-insensitive): `R` (restart), `P` (pause/resume), `Q` (quit).
@@ -39,7 +39,7 @@ Build a lightweight, single-file terminal UI (TUI) Pomodoro countdown timer in B
 | `running` | Remaining reaches `0` | `finished` | Display `00:00` and completion banner |
 
 ## 4. Acceptance Criteria (Given / When / Then)
-- **AC-01 (Initial State & Display):** Given the user runs `./src/tomato.sh`, when it launches, then it enters the alternate screen buffer, hides the cursor, centers a colored UI with a tomato emoji (`🍅`), and begins counting down from `25:00`.
+- **AC-01 (Initial State & Display):** Given the user runs `./bin/tomato.sh`, when it launches, then it enters the alternate screen buffer, hides the cursor, centers a colored UI with a tomato emoji (`🍅`), and begins counting down from `25:00`.
 - **AC-02 (Time Formatting):** Given the timer is running, when the display updates, then the remaining time is always zero-padded `MM:SS` (e.g., `09:05`, never `9:5`).
 - **AC-03 (No Terminal Drift):** Given the timer runs over time, when seconds elapse, then the remaining time is computed from wall-clock epoch seconds (`date +%s` or `$EPOCHSECONDS`) rather than assuming `sleep 1` takes exactly 1.000s.
 - **AC-04 (Pause / Resume):** Given the timer is `running` at `MM:SS`, when the user presses `P` (or `p`), then the countdown stops advancing; when pressed again, it resumes from that exact second.
@@ -54,5 +54,5 @@ Build a lightweight, single-file terminal UI (TUI) Pomodoro countdown timer in B
 
 ## 6. Verification Plan
 - `shellcheck src/tomato.sh` exits `0`.
-- Script syntax check (`bash -n src/tomato.sh`) exits `0`.
+- Script syntax check (`bash -n bin/tomato.sh`) exits `0`.
 - Automated smoke test (e.g., via `bats` or a test script) verifies formatting, clean `trap` restoration, and state logic using an optional internal/env override for duration during testing (e.g., `TOMATO_TEST_SECONDS=2`).
