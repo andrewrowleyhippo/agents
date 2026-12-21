@@ -2,3 +2,5 @@
 # Hide personal notes from Gemini context
 notes.md
 README.md
+docs/decisions/ADRXYZ-template.md
+docs/specs/SPECXYZ-template.md

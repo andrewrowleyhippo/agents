@@ -2,7 +2,9 @@
 2026-12-21 08:29
 ---
 
+
 # AI Agents
+
 
 ## Initial Notes
 
@@ -65,6 +67,74 @@ We seek to prevent unwanted results, and also anticipate them:
 `/skills` - manage context
 
 
+## Practices - how to develop agentically
+
+[Useful blog](https://daz.is/blog/how-i-work-with-ai-coding-agents/)
+General ideas:
+- LLMs are stateless.
+- Better models do not fix bad context.
+- Models build what is asked for, not what is needed.
+
+Roughly, we aim to ideate, research and design. Meanwhile, we iterate upon the following:
+
+1. Requirements
+2. Validate
+3. Plan
+4. Evaluate
+5. Implement
+6. Verify (feeds back into Requirements or Plan)
+
+This is our workflow. Not all are necessary per task - perhaps a bugfix may collapse many steps into one session. However, for a substantial feature, we step should be a distinct converstaon with its own context window. Assemble the worflow to fit the work, not the reverse.
+
+
+### Ideation, Research, Design
+
+- The goal for this step should be to map out the problem space:
+    - Relevant files
+    - Fucntions
+    - Constraints
+    - Decisions
+    - NOT TO WRITE CODE!!
+- Sub-agents should be used to do work in isolated windows:
+    - Then when they report back compressed code summaries, the global context is cleaner.
+
+
+### Plan
+
+- Make an execution blueprint.
+- Steps within the plan should be numbered, sequential and unambiguous.
+- Ideally, the plan should be so specific that implementational becomes mechanical.
+- Remember, the earlier human judgement is applied, the better.
+
+
+### Implement
+
+- This should be the simplest phase.
+- Feed the plan and only specific files that are needed.
+- In larger tasks, break into smaller steps with their own context.
+- A so-called 'Ralph loop' is where git is used as a psuedo-memory layer in our loop (step, execute, commit, new context, step...)
+
+
+### Review points
+
+- Many workflows put a review at the end. However we could also:
+    - Validate if the problem we are solving makes sense. Validate if requirements are feasible. Validate if they are complete.
+    - Evaluate if our appraoch is sound. Evaluate if the plan is badly chunked up. Or if each chunk specifies what context is required.
+    - Verify if the output matches the plan and the requirements.
+        - Firstly, compelte static analysis (e.g linter, automated tests, security tests - these should never go to an LLM to inspect)
+        - Secondly, verify architecture - perhaps dependencies, or how the new codew interfaces with the current system.
+        - AI-specific failures are checked last. This may include naming drift, or lack of coherence globally.
+
+
+## The human-review is a bottleneck
+
+More and more we are told that code reviewing may be skipped. However, where does that leave ideas of ownership, and auditability? The appeal is obvious - move fast and break things. Hwoever AI code goes wrong in different ways to human code. Issues encompass lack of global coherence, missing security controls, naming drift - these accumulate. Not to mention the increased challenge in maintaining a codebase with massive churn.
+
+Also, some ISO controls require peer review. Reviewing is not only about bugs and coding, but creating an audit and ownership trail. 
+
+So the answer is not to skip reviewing, but to scale and make it sustainable. Hence where spec-driven devlopment appears a useful appraoch.
+
+Cognitive debt refers to 'the gap between code that is shipped, and codee that is understood'. With AI tools, to avoid this we must build delibarately, and ensure human decisions dictate the product, not the other way around.
 
 
 
