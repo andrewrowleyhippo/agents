@@ -131,7 +131,7 @@ __pypackages__/
 
 # Celery stuff
 celerybeat-schedule*
-celerybeat.pid
+celerybeat.pidv
 
 # Redis
 *.rdb
