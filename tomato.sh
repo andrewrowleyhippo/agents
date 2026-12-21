@@ -79,7 +79,12 @@ render
 while true; do
   key=""
   # Wait up to 1 second for a single keypress (non-blocking countdown tick)
-  if IFS= read -r -s -n 1 -t 1 key; then
+  if [[ -n "${ZSH_VERSION:-}" ]]; then
+    read_cmd=(read -r -s -k 1 -t 1 key)
+  else
+    read_cmd=(read -r -s -n 1 -t 1 key)
+  fi
+  if IFS= "${read_cmd[@]}"; then
     case "$key" in
       p|P|" ")
         if (( ! DONE )); then
