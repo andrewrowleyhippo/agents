@@ -13,3 +13,5 @@
 2. **Respect ADRs:** Before changing state management, audio notifications, or timer persistence, read `docs/decisions/INDEX.md` and follow all `accepted` ADRs.
 3. **Git discipline:** Never commit directly to `main` or `dev`. Work on `feat/<spec-id>-<slug>` branched from `dev`.
 4. **Verification gate:** Before finishing any task, run the full test suite and linter and verify zero failures.
+
+

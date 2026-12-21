@@ -1,0 +1,33 @@
+name: Enforce dev PR rules
+
+on:
+  pull_request:
+    branches: [dev]
+
+jobs:
+  check-branch-name:
+    name: Verify feat/XYZ-feature naming
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check source branch name
+        run: |
+          BRANCH="${{ github.head_ref }}"
+          echo "Checking PR branch: $BRANCH"
+          if [[ ! "$BRANCH" =~ ^feat/[0-9]{3}-[a-z0-9-]+$ ]]; then
+            echo "::error::Branch '$BRANCH' violates ADR002. Must match feat/XYZ-feature (e.g., feat/001-tomato-timer)."
+            exit 1
+          fi
+
+  lint-shell:
+    name: Syntax check & ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check shell scripts
+        run: |
+          if compgen -G "bin/*.sh" > /dev/null; then
+            bash -n bin/*.sh
+            shellcheck bin/*.sh
+          else
+            echo "No scripts in bin/ yet — skipping."
+          fi

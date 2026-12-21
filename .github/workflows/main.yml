@@ -1,0 +1,30 @@
+name: Enforce main PR rules
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  only-from-dev:
+    name: Allow PRs only from dev
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify source branch is dev
+        run: |
+          BRANCH="${{ github.head_ref }}"
+          if [[ "$BRANCH" != "dev" ]]; then
+            echo "::error::PRs into 'main' must come from 'dev', not '$BRANCH' (ADR002)."
+            exit 1
+          fi
+
+  lint-shell:
+    name: Syntax check & ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check shell scripts
+        run: |
+          if compgen -G "bin/*.sh" > /dev/null; then
+            bash -n bin/*.sh
+            shellcheck bin/*.sh
+          fi
