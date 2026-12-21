@@ -55,6 +55,14 @@ We seek to prevent unwanted results, and also anticipate them:
 | Instructions how to review | feedback | Inferential | Skills |
 
 
+## AGY commands and tech.
+
+`/plan` - make model scan repo, and make a plan before touching anything
+`/btw` - useful for a read-only side question
+`/models` - pick from available models, and limit their strength
+`/context` - view among other things, tokens in context
+`/usage` - view spend
+`/skills` - manage context
 
 
 
