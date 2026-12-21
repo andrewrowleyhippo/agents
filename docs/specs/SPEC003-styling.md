@@ -21,11 +21,11 @@ Crucially, this involves drawing a tomato.
 - Drawing the tomato, and improving how we render the TUI. 
 - We should try to implement the example as text, with ASCII art for our tomato drawing.
 - This should still fit our requirements to have the window be fully resizeable.
-- As before, the text should be green when the timer is complete. Also the tomato should be drawn in GREEN. When paused, it should be drawn in YELLOW. The drawing should have a little stem, that is always rendered in DARKGREEN.
-- Text should appear in three sizes:
-    - Title should be large.
-    - Time should be medium.
-    - All else small. 
+- As before, the text should be green when the timer is complete. Also the tomato should be drawn in GREEN. When paused, it should be drawn in YELLOW. The drawing should have a little stem, that is always rendered in Forest Green (`\033[38;5;22m`).
+- Text should appear in three sizes (per ADR004):
+    - Title should be medium.
+    - Time should be large.
+    - All else small.
 
 **Out of Scope (for SPEC003)**
 - No feature logic should change. All buttons and functionality should remain equivalent, only the look should be improved.
