@@ -1,7 +1,7 @@
 ---
 id: SPEC002
 title: Installation script 
-status: approved # draft | approved | implemented
+status: implemented # draft | approved | implemented
 date: 2026-12-21
 adr_refs: None
 ---
