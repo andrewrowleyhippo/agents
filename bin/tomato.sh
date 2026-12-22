@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Source the artwork
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
+source "$SCRIPT_DIR/tomato_art.sh"
+
 # Default duration: 25 minutes. Override with first argument (minutes) or TOMATO_TEST_SECONDS.
 DEFAULT_MINUTES=25
 if [[ -n "${TOMATO_TEST_SECONDS:-}" ]]; then

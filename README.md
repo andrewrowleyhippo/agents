@@ -12,9 +12,13 @@ Even though this project is just a simple TUI timer, the exact same agentic work
 This is a small, hands-on learning exercise designed to align with my personal development goals and the **Hippo AI Accelerator**. It’s less about perfection and more about getting a feel for agentic workflows in practice.
 
 ## Roadmap / TODO
-- [ ] Learn the fundamentals of how AI agents actually work
-- [ ] Set up a local harness for AGY and Gemini
-- [ ] Build a TUI Pomodoro/tomato timer I genuinely want to use
+- [x] (21/12/2026) Learn the fundamentals of how AI agents actually work
+- [x] (21/12/2026) Set up a local harness for AGY and Gemini
+- [x] (22/12/2026) Build a TUI Pomodoro/tomato timer I genuinely want to use
+- [ ] (tbc) Draw a tomato that gets sliced up based on the proportion of time remaining?
+- [ ] (tbc) Add break function, 10 mins
+- [ ] (tbc) Add +1 min. function
+- [ ] (tbc) Emit a sound on time complete
 
 ---
 
