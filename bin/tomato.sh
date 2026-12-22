@@ -137,6 +137,26 @@ render_timer() {
   fi
 }
 
+# Helper: draw thin box border around full terminal/pane perimeter in current state color
+draw_border() {
+  local cols="$1" lines="$2" color="$3"
+  (( cols < 2 || lines < 2 )) && return
+
+  local inner=$(( cols - 2 ))
+  local hbar=""
+  local i
+  for (( i = 0; i < inner; i++ )); do
+    hbar+="─"
+  done
+
+  printf "\033[1;1H%b┌%s┐%b" "$color" "$hbar" "$RESET"
+  local r
+  for (( r = 2; r < lines; r++ )); do
+    printf "\033[%d;1H%b│%b\033[%d;%dH%b│%b" "$r" "$color" "$RESET" "$r" "$cols" "$color" "$RESET"
+  done
+  printf "\033[%d;1H%b└%s┘%b" "$lines" "$color" "$hbar" "$RESET"
+}
+
 # Render centered timer, controls, and block-art tomato (responsive for tmux panes)
 render_full() {
   local cols lines size=""
@@ -214,6 +234,8 @@ render_full() {
   (( row < 0 )) && row=0
 
   clear 2>/dev/null || true
+
+  draw_border "$cols" "$lines" "$state_color"
 
   # Medium title
   print_centered "$row" "$header_width" "${BOLD}${state_color}" "$header" "$cols"
