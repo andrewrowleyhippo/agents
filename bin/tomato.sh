@@ -101,17 +101,44 @@ trap on_signal INT TERM
 tput smcup 2>/dev/null || true
 tput civis 2>/dev/null || true
 
-# Helper: print centered text at row with given display width and ANSI style
+# Layout state cached by render_full for flicker-free timer-only updates
+LAST_COLS=0
+LAST_LINES=0
+TIMER_ROW=0
+USE_BIG_TIME=0
+BIG_TIME_WIDTH=0
+LAST_STATE_COLOR="$RED"
+
+# Helper: print centered text at 0-indexed row using ANSI cursor positioning (no tput subprocess)
 print_centered() {
   local row="$1" display_width="$2" style="$3" text="$4" cols="$5"
   local col=$(( (cols - display_width) / 2 ))
   (( col < 0 )) && col=0
-  tput cup "$row" "$col" 2>/dev/null || true
-  printf "%b%s%b" "$style" "$text" "$RESET"
+  printf "\033[%d;%dH%b%s%b" "$(( row + 1 ))" "$(( col + 1 ))" "$style" "$text" "$RESET"
+}
+
+# Helper: update only the timer rows in place (no clear, no static element redraw)
+render_timer() {
+  local mins=$(( REMAINING / 60 ))
+  local secs=$(( REMAINING % 60 ))
+  local time_str
+  time_str=$(printf "%02d:%02d" "$mins" "$secs")
+
+  local row="$TIMER_ROW"
+  if (( USE_BIG_TIME )); then
+    local r line_str
+    for (( r = 0; r < 5; r++ )); do
+      line_str=$(big_time_row "$time_str" "$r")
+      print_centered "$row" "$BIG_TIME_WIDTH" "${BOLD}${LAST_STATE_COLOR}" "$line_str" "$LAST_COLS"
+      row=$(( row + 1 ))
+    done
+  else
+    print_centered "$row" "${#time_str}" "${BOLD}${LAST_STATE_COLOR}" "$time_str" "$LAST_COLS"
+  fi
 }
 
 # Render centered timer, controls, and block-art tomato (responsive for tmux panes)
-render() {
+render_full() {
   local cols lines size=""
   if size=$(stty size 2>/dev/null) && [[ "$size" =~ ^[0-9]+\ [0-9]+$ ]]; then
     lines="${size%% *}"
@@ -198,17 +225,19 @@ render() {
   fi
   row=$(( row + 1 ))
 
+  # Cache timer layout for incremental tick updates
+  LAST_COLS="$cols"
+  LAST_LINES="$lines"
+  TIMER_ROW="$row"
+  USE_BIG_TIME="$use_big_time"
+  BIG_TIME_WIDTH="$big_time_width"
+  LAST_STATE_COLOR="$state_color"
+
   # Large timer (5-row block digits when pane permits, else bold single-line fallback)
+  render_timer
   if (( use_big_time )); then
-    local r line_str
-    for (( r = 0; r < 5; r++ )); do
-      line_str=$(big_time_row "$time_str" "$r")
-      print_centered "$row" "$big_time_width" "${BOLD}${state_color}" "$line_str" "$cols"
-      row=$(( row + 1 ))
-    done
-    row=$(( row + 1 ))
+    row=$(( row + 6 ))
   else
-    print_centered "$row" "${#time_str}" "${BOLD}${state_color}" "$time_str" "$cols"
     row=$(( row + 2 ))
   fi
 
@@ -230,9 +259,9 @@ render() {
   fi
 }
 
-trap render WINCH
+trap render_full WINCH
 
-render
+render_full
 
 while true; do
   key=""
@@ -256,7 +285,7 @@ while true; do
             REMAINING=$(( TARGET_END - local_now ))
             (( REMAINING < 0 )) && REMAINING=0
           fi
-          render
+          render_full
         fi
         ;;
       r|R)
@@ -264,7 +293,7 @@ while true; do
         TARGET_END=$(( $(date +%s) + TOTAL_SECONDS ))
         PAUSED=0
         DONE=0
-        render
+        render_full
         ;;
       q|Q)
         exit 0
@@ -278,10 +307,10 @@ while true; do
     if (( new_remaining <= 0 )); then
       REMAINING=0
       DONE=1
-      render
+      render_full
     elif (( new_remaining != REMAINING )); then
       REMAINING=$new_remaining
-      render
+      render_timer
     fi
   fi
 done
