@@ -1,7 +1,7 @@
 ---
 id: SPEC003
 title: Styling Improvements 
-status: draft # draft | approved | implemented
+status: implemented # draft | approved | implemented
 date: 2026-12-21
 adr_refs: ADR004
 ---

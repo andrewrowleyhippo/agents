@@ -1,6 +1,6 @@
 
 ---
-status: proposed # proposed | accepted | superseded
+status: accepted # proposed | accepted | superseded
 date: 2026-12-21
 scope: global
 supersedes: ADR003
