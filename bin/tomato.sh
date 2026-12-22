@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Source the artwork
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
-source "$SCRIPT_DIR/tomato_art.sh"
+# Source the artwork (resolve symlinks so `tomato` works via install.sh symlink)
+SOURCE="${BASH_SOURCE[0]:-$0}"
+while [[ -L "$SOURCE" ]]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+SCRIPT_DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+source "$SCRIPT_DIR/art.sh"
 
 # Default duration: 25 minutes. Override with first argument (minutes) or TOMATO_TEST_SECONDS.
 DEFAULT_MINUTES=25
@@ -111,6 +117,67 @@ TIMER_ROW=0
 USE_BIG_TIME=0
 BIG_TIME_WIDTH=0
 LAST_STATE_COLOR="$RED"
+SHOW_TOMATO=0
+TOMATO_ROW=0
+LAST_TOMATO_STAGE=-1
+
+# Map remaining time to slice stage:
+#   0 = WHOLE_TOMATO       (only at 100% / max time)
+#   1 = WEDGE_TOMATO       (between 100%-1s and 66%)
+#   2 = DOUBLEWEDGE_TOMATO (between 66% and 1s)
+#   3 = HALF_TOMATO        (only at 0)
+tomato_stage() {
+  if (( REMAINING >= TOTAL_SECONDS )); then
+    echo 0
+  elif (( REMAINING <= 0 )); then
+    echo 3
+  else
+    local pct=$(( REMAINING * 100 / TOTAL_SECONDS ))
+    if (( pct >= 66 )); then
+      echo 1
+    else
+      echo 2
+    fi
+  fi
+}
+
+# Render only the tomato art rows at the cached TOMATO_ROW
+render_tomato() {
+  local row="$TOMATO_ROW"
+  local s
+  for s in "${STEM_ROWS[@]}"; do
+    print_centered "$row" "$TOMATO_WIDTH" "$FOREST_GREEN" "$s" "$LAST_COLS"
+    row=$(( row + 1 ))
+  done
+
+  local stage="$LAST_TOMATO_STAGE"
+  case "$stage" in
+    0)
+      for s in "${WHOLE_TOMATO[@]}"; do
+        print_centered "$row" "$TOMATO_WIDTH" "$LAST_STATE_COLOR" "$s" "$LAST_COLS"
+        row=$(( row + 1 ))
+      done
+      ;;
+    1)
+      for s in "${WEDGE_TOMATO[@]}"; do
+        print_centered "$row" "$TOMATO_WIDTH" "$LAST_STATE_COLOR" "$s" "$LAST_COLS"
+        row=$(( row + 1 ))
+      done
+      ;;
+    2)
+      for s in "${DOUBLEWEDGE_TOMATO[@]}"; do
+        print_centered "$row" "$TOMATO_WIDTH" "$LAST_STATE_COLOR" "$s" "$LAST_COLS"
+        row=$(( row + 1 ))
+      done
+      ;;
+    *)
+      for s in "${HALF_TOMATO[@]}"; do
+        print_centered "$row" "$TOMATO_WIDTH" "$LAST_STATE_COLOR" "$s" "$LAST_COLS"
+        row=$(( row + 1 ))
+      done
+      ;;
+  esac
+}
 
 # Helper: print centered text at 0-indexed row using ANSI cursor positioning (no tput subprocess)
 print_centered() {
@@ -137,6 +204,15 @@ render_timer() {
     done
   else
     print_centered "$row" "${#time_str}" "${BOLD}${LAST_STATE_COLOR}" "$time_str" "$LAST_COLS"
+  fi
+
+  if (( SHOW_TOMATO )); then
+    local new_stage
+    new_stage=$(tomato_stage)
+    if (( new_stage != LAST_TOMATO_STAGE )); then
+      LAST_TOMATO_STAGE="$new_stage"
+      render_tomato
+    fi
   fi
 }
 
@@ -199,38 +275,23 @@ render_full() {
     controls_width=${#controls}
   fi
 
-  # Tomato block art (18 columns wide, 2 stem rows in Forest Green + 6 body rows)
-  local tomato_width=18
-  local stem_rows=(
-    "       ▓▓█▓       "
-    "     ▒▒████▒▒     "
-  )
-  local body_rows=(
-    "   ▒▓▓██████▓▓▒   "
-    " ▒▓████████████▓▒ "
-    " ▓██████████████▓ "
-    " ▒▓████████████▓▒ "
-    "   ▒▓████████▓▒   "
-    "     ▒▒▓▓▓▓▒▒     "
-  )
-
   # Responsive layout flags based on current terminal / tmux pane dimensions
   local use_big_time=0 show_tomato=0
   local big_time_width=$(( ${#time_str} * 6 - 4 )) # 5 cols per digit, 2 for colon, 1-col gaps
   if (( cols >= big_time_width + 2 && lines >= 12 )); then
     use_big_time=1
   fi
-  if (( cols >= tomato_width + 2 && lines >= 21 )); then
-    show_tomato=1
-  fi
 
-  # Compute total height to vertically center the entire block
+  # Compute base height (header, gap, status, timer, gap, controls)
   local total_height=5 # header (1) + gap (1) + status (1) + timer (1) + controls (1)
   if (( use_big_time )); then
     total_height=$(( total_height + 4 )) # 5-row timer instead of 1-row
   fi
-  if (( show_tomato )); then
-    total_height=$(( total_height + 9 )) # gap (1) + 8 tomato rows
+
+  local tomato_height=$(( ${#STEM_ROWS[@]} + ${#WHOLE_TOMATO[@]} ))
+  if (( cols >= TOMATO_WIDTH + 2 && lines >= total_height + 1 + tomato_height + 2 )); then
+    show_tomato=1
+    total_height=$(( total_height + 1 + tomato_height )) # gap (1) + tomato rows
   fi
 
   local row=$(( (lines - total_height) / 2 ))
@@ -270,16 +331,13 @@ render_full() {
   row=$(( row + 2 ))
 
   # Shaded block-art tomato below controls (always Forest Green stem)
+  SHOW_TOMATO="$show_tomato"
+  TOMATO_ROW="$row"
   if (( show_tomato )); then
-    local s
-    for s in "${stem_rows[@]}"; do
-      print_centered "$row" "$tomato_width" "$FOREST_GREEN" "$s" "$cols"
-      row=$(( row + 1 ))
-    done
-    for s in "${body_rows[@]}"; do
-      print_centered "$row" "$tomato_width" "$state_color" "$s" "$cols"
-      row=$(( row + 1 ))
-    done
+    LAST_TOMATO_STAGE=$(tomato_stage)
+    render_tomato
+  else
+    LAST_TOMATO_STAGE=-1
   fi
 }
 
