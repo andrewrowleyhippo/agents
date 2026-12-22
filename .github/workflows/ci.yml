@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+
+jobs:
+  check-branch-name:
+    name: Enforce ADR002 branch rules
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify source branch name
+        run: |
+          BASE="${{ github.base_ref }}"
+          HEAD="${{ github.head_ref }}"
+          if [[ "$BASE" == "dev" ]]; then
+            if [[ ! "$HEAD" =~ ^feat/[0-9]{3}-[a-z0-9-]+$ ]]; then
+              echo "::error::Branch '$HEAD' violates ADR002. Must match feat/XYZ-feature (e.g., feat/001-tomato-timer)."
+              exit 1
+            fi
+          elif [[ "$BASE" == "main" ]]; then
+            if [[ "$HEAD" != "dev" ]]; then
+              echo "::error::PRs into 'main' must come from 'dev', not '$HEAD' (ADR002)."
+              exit 1
+            fi
+          fi
+
+  lint-and-test:
+    name: Lint and syntax check tomato.sh
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install zsh
+        run: sudo apt-get update && sudo apt-get install -y zsh
+
+      - name: Verify bin/tomato.sh is executable
+        run: test -x bin/tomato.sh
+
+      - name: Syntax check with bash and zsh
+        run: |
+          bash -n bin/tomato.sh
+          zsh -n bin/tomato.sh
+
+      - name: Run ShellCheck
+        run: shellcheck bin/tomato.sh
