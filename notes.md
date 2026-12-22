@@ -158,4 +158,146 @@ I have been using Antigravity as infrequently as possible. For chatting with an 
 
 
 
+## Day 2 Notes
+
+
+### CI/CD revision
+
+
+#### CI
+
+Idea:
+- Frequently commit code to shared repo.
+- Detects code issues sooner.
+- More but less complex PRs to merge.
+- Ideally, includes automated tests to reduce errors. e.g linters, security checks, functional tests etc.
+- Building and testing codee requires a server; CI could therefore be ran locally before pushing to a remote repo, or a CI server that checks new code commits in the remote repo.
+
+Implementation:
+- Perhaps configure a CI workflow to run when a GH event occurs, e.g new code is pushed, or on a set schedule, or some external event.
+- GH runs your CI tests and provides the result to each test. When all CI test pass, changes that were pushed are ready to be reviewed.
+
+
+#### CD
+
+Idea:
+- The practice of using automationn to publish and deploy software updates.
+- Typically, code is automatically built and tested prior to deployment.
+
+Implementation:
+- Like CI, CD events are event-driven. 
+- One may set environments that require approval for a job to proceed, restrict which branches can trigger a workflow, or limit access to secrets. 
+- Limits on concurrency may be applied to 1 in progress deployment.
+
+
+#### GHAs
+
+Workflows:
+- Workflows are the automated processes that run one or more jobs.
+- Workflows are declared as YAML in `.github/workflows`, and typically include:
+    - Building and testing PRs.
+    - Deploying an automatically when a release is cut.
+    - Adding a label whenever a new issue is opened.
+- They must contain three basic components:
+    1. One or more events to trigger the workflow.
+    2. One of more jobs to be executeed on a runner, that will run a series of steps.
+    3. Each step can run a script or an action.
+- Triggers might be:
+    a. Events that happen in the repo, or outside of the repo.
+    b. Scheduled times.
+    c. Manual.
+- When an event happens, GH searches the workflows directory for worklows with the commit SHA. If the `on:` values match the event, they are triggered.
+
+Example CI Workflow:
+
+```
+name: Node.js CI
+
+on:
+  push:
+    branches: [ "main" ]
+
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    # Use the latest Ubuntu runner provided by GitHub
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Check out the repository code into the runner
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Step 2: Install and configure Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          # Node.js version to use
+          node-version: '20'
+          # Cache npm dependencies to speed up future runs
+          cache: 'npm'
+
+      # Step 3: Install dependencies using clean install
+      # npm ci is faster and more reliable for CI than npm install
+      - name: Install dependencies
+        run: npm ci
+
+      # Step 4: Run linting and code quality checks
+      # This usually runs ESLint, Prettier checks, etc.
+      - name: Run lint
+        run: npm run lint
+
+       # Step 5: Build the application to ensure it compiles correctly
+      - name: Build application
+        run: npm run build
+
+      # Step 6: Run the test suite
+      - name: Run tests
+        run: npm test
+```
+
+Example CD Workflow:
+```
+name: Build and Push Docker Image
+
+on:
+  workflow_run: 
+    workflows: ["Release"]
+    types: [completed]
+
+env:
+  IMAGE_NAME: myapp
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Login to GitHub Container Registry
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Build and tag image with commit SHA
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/myapp:${{ github.sha }}
+            ghcr.io/${{ github.repository_owner }}/myapp:latest
+```
+
+
+
 
