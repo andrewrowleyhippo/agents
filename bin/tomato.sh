@@ -103,7 +103,6 @@ tput civis 2>/dev/null || true
 
 # Layout state cached by render_full for flicker-free timer-only updates
 LAST_COLS=0
-LAST_LINES=0
 TIMER_ROW=0
 USE_BIG_TIME=0
 BIG_TIME_WIDTH=0
@@ -249,7 +248,6 @@ render_full() {
 
   # Cache timer layout for incremental tick updates
   LAST_COLS="$cols"
-  LAST_LINES="$lines"
   TIMER_ROW="$row"
   USE_BIG_TIME="$use_big_time"
   BIG_TIME_WIDTH="$big_time_width"
