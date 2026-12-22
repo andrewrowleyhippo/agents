@@ -43,4 +43,4 @@ jobs:
           zsh -n bin/tomato.sh
 
       - name: Run ShellCheck
-        run: shellcheck bin/tomato.sh
+        run: shellcheck -x bin/tomato.sh

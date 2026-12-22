@@ -9,6 +9,7 @@ while [[ -L "$SOURCE" ]]; do
   [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
 done
 SCRIPT_DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+# shellcheck source=bin/art.sh
 source "$SCRIPT_DIR/art.sh"
 
 # Default duration: 25 minutes. Override with first argument (minutes) or TOMATO_TEST_SECONDS.
