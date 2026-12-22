@@ -14,8 +14,8 @@ jobs:
           BASE="${{ github.base_ref }}"
           HEAD="${{ github.head_ref }}"
           if [[ "$BASE" == "dev" ]]; then
-            if [[ ! "$HEAD" =~ ^feat/[0-9]{3}-[a-z0-9-]+$ ]]; then
-              echo "::error::Branch '$HEAD' violates ADR002. Must match feat/XYZ-feature (e.g., feat/001-tomato-timer)."
+            if [[ ! "$HEAD" =~ ^(feat/[0-9]{3}-[a-z0-9-]+|hotfix/[a-z0-9-]+)$ ]]; then
+              echo "::error::Branch '$HEAD' violates ADR002. Must match feat/XYZ-name or hotfix/name."
               exit 1
             fi
           elif [[ "$BASE" == "main" ]]; then
