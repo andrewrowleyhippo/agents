@@ -1,7 +1,7 @@
 ---
 id: SPEC001
 title: Basic Terminal Tomato Timer
-status: draft # draft | approved | implemented
+status: implemented # draft | approved | implemented
 date: 2026-12-21
 adr_refs: [ADR-001, ADR002, ADR003]
 ---
